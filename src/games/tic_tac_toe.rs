@@ -54,12 +54,12 @@ pub enum Error {
 impl Game {
     /// Initializes a new game.
     #[inline(always)]
-    pub fn new_game(x_starts: bool) -> Self {
+    pub const fn new_game(x_starts: bool) -> Self {
         Self {
             field: if x_starts { 1 << 18 } else { 0 },
         }
     }
-    
+
     /// Get board information.
     pub fn get_board(&self) -> [Option<Player>; 9] {
         let mut r = [const { None }; 9];
@@ -83,13 +83,13 @@ impl Game {
     ///
     /// If game is over, the first bool value is true if X is the winner, the second true for O, and if the game ends in a draw, both values are true.
     #[inline(always)]
-    pub fn game_over(&self) -> Option<Player> {
+    pub const fn game_over(&self) -> Option<Player> {
         if self.field >> 30 != 0b00 {
             match self.field >> 30 {
                 0b01 => Some(Player::X),
                 0b10 => Some(Player::O),
                 0b11 => Some(Player::Both),
-                _ => unreachable!(
+                _ => panic!(
                     "A Tic Tac Toe game has reached what was supposed to be unreachable code.  If this continues to be an issue, please reach out to JJ."
                 ),
             }
@@ -138,11 +138,11 @@ impl Game {
     }
 
     #[inline(always)]
-    fn mask_pos_x(&self) -> u16 {
+    const fn mask_pos_x(&self) -> u16 {
         ((self.field & 0b111111111) & (self.field >> 9)) as u16
     }
     #[inline(always)]
-    fn mask_pos_o(&self) -> u16 {
+    const fn mask_pos_o(&self) -> u16 {
         ((self.field & 0b111111111) & (!self.field >> 9)) as u16
     }
     fn check_win(&self) -> Option<(bool, bool)> {
