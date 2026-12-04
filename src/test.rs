@@ -33,3 +33,17 @@ fn tic_tac_toe() {
         ]
     )
 }
+
+#[test]
+fn chess_initial_moves_and_errors() {
+    use jj_lib::games::chess::{Error, Game, Piece};
+
+    let mut game = Game::new_game();
+    assert_eq!(game.get_pos(0, 0), Some(Piece::WhiteRook));
+    assert_eq!(game.get_pos(4, 0), Some(Piece::WhiteKing));
+    assert_eq!(game.get_pos(4, 7), Some(Piece::BlackKing));
+    assert_eq!(game.play_move(12, 28, None), Ok("Move played"));
+    assert_eq!(game.play_move(52, 36, None), Ok("Move played"));
+    assert_eq!(game.play_move(52, 36, None), Err(Error::EmptySpace));
+    assert_eq!(game.play_move(64, 0, None), Err(Error::OutOfBounds));
+}

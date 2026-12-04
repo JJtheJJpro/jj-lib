@@ -33,14 +33,14 @@ const WINS: [u16; 8] = [
     0b100010001, // -diagonal
 ];
 
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Player {
     O,
     X,
     Both,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
     GameOver,
     WrongPlayer,
@@ -57,6 +57,22 @@ impl Game {
     pub const fn new_game(x_starts: bool) -> Self {
         Self {
             field: if x_starts { 1 << 18 } else { 0 },
+        }
+    }
+
+    /// Starts a new game with the requested starting player.
+    #[inline(always)]
+    pub fn reset(&mut self, x_starts: bool) {
+        self.field = if x_starts { 1 << 18 } else { 0 };
+    }
+
+    /// Returns the player whose turn it is.
+    #[inline(always)]
+    pub const fn current_player(&self) -> Player {
+        if self.field & (1 << 18) != 0 {
+            Player::X
+        } else {
+            Player::O
         }
     }
 
